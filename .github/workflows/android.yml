@@ -23,6 +23,8 @@ jobs:
     env:
       GRADLE_OPTS: -Xmx3072m -Dorg.gradle.daemon=false
       BUILDOZER_WARN_ON_ROOT: '1'
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
 
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +66,7 @@ jobs:
 
       - name: Build debug APK
         run: |
+          set -o pipefail
           buildozer -v android debug 2>&1 | tee build.log
 
       - name: Collect APK
@@ -72,6 +75,7 @@ jobs:
           mkdir -p out
           cp -v bin/*.apk out/ 2>/dev/null || true
           ls -lh out || true
+          if [ -z "$(ls -A out)" ]; then echo "::error::没有生成 APK，构建实际失败"; exit 1; fi
 
       - uses: actions/upload-artifact@v4
         if: always()

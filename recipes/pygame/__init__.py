@@ -16,7 +16,7 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
     site_packages_name = 'pygame'
     name = 'pygame'
 
-    depends = ['sdl2', 'sdl2_image', 'sdl2_mixer', 'sdl2_ttf', 'setuptools', 'jpeg', 'png']
+    depends = ['sdl2', 'sdl2_image', 'sdl2_mixer', 'sdl2_ttf', 'setuptools', 'cython', 'jpeg', 'png']
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
