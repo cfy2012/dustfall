@@ -49,10 +49,18 @@ ACTION_KEYS = {
 
 def is_touch_device():
     """p4a 启动时会注入 ANDROID_ARGUMENT；浏览器里是 emscripten；本地调试可用环境变量强开。"""
-    return (os.environ.get('ANDROID_ARGUMENT') is not None
+    if (os.environ.get('ANDROID_ARGUMENT') is not None
             or sys.platform.startswith('android')
-            or sys.platform.startswith('emscripten')
-            or os.environ.get('DUSTFALL_TOUCH') == '1')
+            or os.environ.get('DUSTFALL_TOUCH') == '1'):
+        return True
+    if sys.platform.startswith('emscripten'):
+        # 网页版打了两份：desktop 那份不要触摸层，否则电脑浏览器里会顶着一套虚拟摇杆
+        try:
+            import webmode
+            return not webmode.is_desktop()
+        except Exception:
+            return True
+    return False
 
 
 class TouchInput:

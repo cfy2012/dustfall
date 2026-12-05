@@ -28,8 +28,15 @@ EXTRA_HEAD = """<meta name="viewport" content="width=device-width, initial-scale
   canvas { display: block; margin: 0 auto; max-width: 100vw; max-height: 100vh;
            image-rendering: pixelated; image-rendering: crisp-edges;
            touch-action: none; }
+  #ver-switch { position: fixed; left: 8px; bottom: 8px; z-index: 9;
+                font: 12px/1.6 -apple-system, "PingFang SC", sans-serif;
+                color: #9d8c6b; background: rgba(18,15,10,.72); border: 1px solid #3a2f1e;
+                border-radius: 3px; padding: 3px 8px; text-decoration: none; }
+  #ver-switch:hover { color: #e0a83f; border-color: #e0a83f; }
 </style>
 """
+
+VER_SWITCH = ('<a id="ver-switch" href="../?stay">切换版本（手机 / 电脑）</a>')
 
 
 def patch(folder: Path, cdn: str, pkg: str = PKG_INDEX_MIRROR) -> None:
@@ -71,6 +78,10 @@ def patch(folder: Path, cdn: str, pkg: str = PKG_INDEX_MIRROR) -> None:
         html = html[:i] + EXTRA_HEAD.strip() + html[j:]
     else:
         html = html.replace("</head>", EXTRA_HEAD + "</head>", 1)
+
+    # 左下角给一个回入口页的开关，手机版 ↔ 电脑版可以互相切换
+    if "ver-switch" not in html:
+        html = html.replace("</body>", VER_SWITCH + "\n</body>", 1)
 
     index.write_text(html, encoding="utf-8")
     left = html.count("pygame-web.github.io")

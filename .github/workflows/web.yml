@@ -35,30 +35,35 @@ jobs:
           python -m pip install --upgrade pip
           pip install "pygbag==0.9.3"
 
-      - name: Stage app directory
+      - name: Build both variants (desktop + mobile)
         run: |
-          rm -rf webapp
-          mkdir -p webapp
-          cp *.py webapp/
-          cp docs/icon.png webapp/favicon.png
-
-      - name: Build with pygbag
-        run: |
-          set -o pipefail
-          python -m pygbag --build --width 1280 --height 720 \
-            --app_name dustfall --ume_block 0 --package dustfall webapp 2>&1 | tail -40
-          test -f webapp/build/web/index.html
-          ls webapp/build/web
-          test -n "$(ls webapp/build/web/*.tar.gz)"
-          cp docs/icon.png webapp/build/web/favicon.png
-          python tools/patch_web.py webapp/build/web
-          ls -la webapp/build/web
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site/desktop site/mobile
+          for mode in desktop mobile; do
+            echo "===== building $mode ====="
+            rm -rf webapp
+            mkdir -p webapp
+            cp *.py webapp/
+            cp docs/icon.png webapp/favicon.png
+            printf "MODE = '%s'\n" "$mode" > webapp/webmode.py
+            python -m pygbag --build --width 1280 --height 720 \
+              --app_name dustfall --ume_block 0 --package dustfall webapp 2>&1 | tail -20
+            test -f webapp/build/web/index.html
+            test -n "$(ls webapp/build/web/*.tar.gz)"
+            cp docs/icon.png webapp/build/web/favicon.png
+            python tools/patch_web.py webapp/build/web
+            cp -r webapp/build/web/. "site/$mode/"
+          done
+          cp web/index.html site/index.html
+          touch site/.nojekyll
+          ls -la site site/desktop site/mobile
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: webapp/build/web
+          path: site
 
   deploy:
     needs: build
