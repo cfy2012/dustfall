@@ -1,0 +1,144 @@
+# 尘落镇 · 黑水港 DUSTFALL
+
+[![Android APK](https://github.com/cfy2012/dustfall/actions/workflows/android.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.11%2B-black)
+![pygame](https://img.shields.io/badge/pygame-2.6-black)
+
+一个西部题材的 2D 俯视角抢劫射击小游戏。两张地图、三把枪、套索捆人、死眼慢放、抢完三票被全镇通缉，然后骑着马逃到边境。
+
+工程只有一个 `pygame` 依赖：**没有任何美术素材**（建筑、人物、地面、光照全部用代码画），**没有任何音频文件**（枪声、马蹄、口哨、风声都是启动时用波形合成的）。源码在 Windows / Linux / macOS 上直接跑，也能用这份仓库自带的 GitHub Actions 一键编译成 Android APK。
+
+## 截图
+
+| 标题页 | 尘落镇（白天） |
+| --- | --- |
+| ![标题页](docs/title.png) | ![尘落镇](docs/play.png) |
+
+| 黑水港（夜雨） | 应用图标 |
+| --- | --- |
+| ![黑水港](docs/night.png) | ![图标](docs/icon.png) |
+
+## 玩法
+
+**两张地图，各自一套流程**
+
+- **尘落镇 DUSTFALL**：黄昏的沙漠小镇。危险事件是横穿街道的**火车**。
+- **黑水港 BLACKWATER**：夜雨的河港码头。路灯、雾、水面，危险事件是**渡轮**。
+
+**每张地图四幕**
+
+1. 抢杂货铺 / 码头仓库
+2. 截驿站马车 / 渡轮票款
+3. 撬银行金库 / 赌场金库
+4. 全镇通缉 —— 杀出重围跑到绿色信号烟处逃往边境
+
+抢完第一票解锁**连发步枪**，第二票解锁**双管霰弹枪**（左轮子弹无限，另两把要自己买弹）。
+
+**核心机制**
+
+- **死眼**：按 `Space` 进入慢放，命中率提升，消耗死眼槽；捆人、击杀会回槽。
+- **套索**：右键 / `F` 甩出，拖住目标约 2 秒完成**捆缚**，赏金翻倍，捆到执法者还能清零热度。
+- **马**：靠近按 `E` 上马，速度翻倍，冲撞可直接撞死匪徒；吹口哨可以把马叫回来。
+- **通缉**：抢劫会推高悬赏星级；热度攒满就来一波增援，三票抢完**赏金王**（Boss，每张地图一位）亲自上门。
+- **难度**：牛仔 / 亡命徒 / 传奇，分别影响敌人血量、伤害、刷新速度和死眼消耗。
+- **存档**：`dustfall_save.json`，标题页可直接续玩；死亡或通关会清档。
+
+## 操作
+
+### 桌面（键鼠）
+
+| 操作 | 按键 |
+| --- | --- |
+| 移动 | `W` `A` `S` `D` / 方向键 |
+| 疾跑 | `Shift`（消耗体力） |
+| 射击 | 鼠标左键 |
+| 套索 | 鼠标右键 / `F` |
+| 死眼 | `Space` |
+| 互动（抢劫/上马/下马） | 按住 `E` |
+| 装填 / 补剂 | `R` / `Q` |
+| 切换武器 | `1` `2` `3` / 滚轮 |
+| 暂停 | `Esc` / `P` |
+| 音效开关 / 颗粒特效 | `M` / `G` |
+
+### 手机（触屏）
+
+| 操作 | 手势 |
+| --- | --- |
+| 移动 / 疾跑 | 左半屏虚拟摇杆，推到底自动疾跑 |
+| 瞄准 + 射击 | 右半屏点住目标位置，按住持续开火 |
+| 死眼 / 套索 / 互动 / 装填 / 补剂 | 右侧圆形按钮 |
+| 换武器 | 右下角 1 / 2 / 3 |
+| 菜单 | 直接点按钮 |
+
+触摸层只在 Android 上启用，桌面端代码路径没有变化。
+
+## 运行源码
+
+```bash
+python -m pip install -r requirements.txt
+python main.py
+```
+
+需要 Python 3.9+（开发环境 3.11 / 3.13 都跑过）和 pygame 2.6。
+
+## 打包 Android APK
+
+**不需要在本机装 Android SDK / NDK。** APK 全部在 GitHub Actions 里编译：
+
+1. push 到 `main`，或在 Actions 页手动 `Run workflow`；
+2. 构建完成后在 **Actions → 对应 run → Artifacts → `dustfall-apk`** 下载 zip，里面是 `dustfall-1.0.0-arm64-v8a-debug.apk`；
+3. 打 `v*` 标签推送，会自动把 APK 挂到 **Releases**。
+
+配置要点（`buildozer.spec` + `recipes/`）：
+
+- `p4a.branch = v2024.01.21` —— 固定 python-for-android 版本，对应 Python 3.11.5 + NDK 25b，保证可复现；
+- `recipes/pygame/` —— **本地覆盖配方**，把 pygame 从 p4a 自带的 2.1.0 提到 2.6.1。2.1.0 在 Python 3.11 下编不过，这是目前最省事的修法；
+- `android.archs = arm64-v8a` —— 只编 64 位 ARM，构建时间减半，覆盖近几年的手机；
+- `android.api = 33`、`minapi = 24`（Android 7.0+）。
+
+想在本地编（Linux 或 WSL，需要自己装 SDK/NDK）：
+
+```bash
+pip install "buildozer==1.5.0" "cython==0.29.36"
+buildozer android debug      # 产物在 bin/
+```
+
+## 目录结构
+
+```
+dustfall/
+├── main.py          # 入口：窗口、事件循环、标题页/暂停/结算的点击分发
+├── state.py         # 全局状态容器（画面、实体表、相机、输入状态）
+├── data.py          # 全部数据：配色、三把武器、敌人类型、两张地图、三幕剧本
+├── entities.py      # 玩家 / 马 / 敌人 的数据结构
+├── world.py         # 地图生成（地面、建筑、掩体、可破坏物）、碰撞体、存档读写
+├── sim.py           # 每帧逻辑：玩家移动与操作、敌人 AI、Boss AI、危险事件
+├── combat.py        # 战斗：射击、伤害、击杀、捆缚、套索、死眼、炸弹、抢劫结算
+├── render.py        # 渲染：世界、HUD、准星、小地图、标题/暂停/结算界面
+├── gfx.py           # 字体、文字缓存、发光/阴影贴图、暗角与叠加层
+├── audio.py         # 音效合成（无音频文件，启动时用波形生成）
+├── touch.py         # Android 触摸控制层（虚拟摇杆 + 点射 + 功能键）
+├── recipes/pygame/  # python-for-android 本地 pygame 配方（2.6.1）
+├── docs/            # 截图与图标
+└── .github/workflows/android.yml  # 一键出 APK
+```
+
+## 技术说明
+
+- **无素材**：地面用逐像素噪点 + 椭圆色斑生成，建筑是矩形叠色块，人物是圆形 + 简单几何；光照用 `SRCALPHA` 叠加与径向渐变的发光贴图。
+- **无音频文件**：`audio.py` 用 `array` 直接生成 16bit PCM 送进 `pygame.mixer.Sound(buffer=...)`，枪声是低通噪声 + 正弦衰减，风声是滤波噪声长音。
+- **渲染**：固定 1280×720 逻辑分辨率，桌面可缩放窗口；Android 用 `SCALED | FULLSCREEN` 等比铺满、自动补黑边，触摸坐标按黑边反算回逻辑坐标。
+- **状态机**：`title / play / pause / dead / win`，全部在 `state.py` 里共享，靠 `S.state` 切换。
+
+## 已知限制
+
+- Android 上系统没有中文字体（没有 msyh / Noto CJK），游戏会自动退回**英文界面**。想显示中文：把任意 CJK 字体放进工程，并在 `gfx.init_fonts()` 的候选路径里加一条。
+- 移动端是后期适配的触摸操作，桌面键鼠才是原始手感。
+- 只编了 `arm64-v8a`；很老的 32 位设备装不上。
+
+## 许可
+
+[MIT](LICENSE) © 2026 cfy2012
+
+代码、画面、音效全部由本项目自己生成，没有使用任何第三方美术或音频素材。
