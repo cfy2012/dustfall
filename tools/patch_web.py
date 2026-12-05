@@ -17,6 +17,8 @@ from pathlib import Path
 
 CDN_UPSTREAM = "https://pygame-web.github.io/cdn/"
 CDN_MIRROR = "https://gcore.jsdelivr.net/gh/pygame-web/cdn@main/"
+# pep0723 的包仓库：不设的话 pygame 的 wasm 轮子仍然从 pygame-web.github.io 拉
+PKG_INDEX_MIRROR = "https://gcore.jsdelivr.net/gh/pygame-web/cdn@main/"
 TITLE = "尘落镇·黑水港 DUSTFALL"
 
 EXTRA_HEAD = """<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -30,7 +32,7 @@ EXTRA_HEAD = """<meta name="viewport" content="width=device-width, initial-scale
 """
 
 
-def patch(folder: Path, cdn: str) -> None:
+def patch(folder: Path, cdn: str, pkg: str = PKG_INDEX_MIRROR) -> None:
     index = folder / "index.html"
     html = index.read_text(encoding="utf-8")
 
@@ -38,6 +40,22 @@ def patch(folder: Path, cdn: str) -> None:
     # versioned base first (".../cdn/0.9.3/"), then the bare root (".../cdn/")
     html = html.replace(CDN_UPSTREAM + "0.9.3/", cdn + "0.9.3/")
     html = html.replace(CDN_UPSTREAM, cdn)
+
+    # 让 pep0723 也从镜像取 pygame 的 wasm 轮子（否则会回落到 github.io 的慢线路）
+    head = "async def custom_site():"
+    injected = (
+        "import os as _os\n"
+        "_os.environ.setdefault('PYGPI', {pkg!r})\n"
+        "try:\n"
+        "    import aio.pep0723 as _p723\n"
+        "    for _repo in _p723.Config.pkg_repolist:\n"
+        "        _repo['-CDN-'] = _os.environ['PYGPI']\n"
+        "    print('patch_web: pkg repo ->', _os.environ['PYGPI'], len(_p723.Config.pkg_repolist))\n"
+        "except Exception as _e:\n"
+        "    print('patch_web: pkg repo fix failed', _e)\n\n\n"
+    ).format(pkg=pkg)
+    if head in html and "patch_web: pkg repo" not in html:
+        html = html.replace(head, injected + head, 1)
 
     # title
     start = html.find("<title>")
