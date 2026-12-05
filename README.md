@@ -1,6 +1,8 @@
 # 尘落镇 · 黑水港 DUSTFALL
 
 [![Android APK](https://github.com/cfy2012/dustfall/actions/workflows/android.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/android.yml)
+[![Web Build](https://github.com/cfy2012/dustfall/actions/workflows/web.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/web.yml)
+[![网页版直接玩](https://img.shields.io/badge/play-Web%20%2F%20iPhone-e0a83f)](https://cfy2012.github.io/dustfall/)
 [![下载 APK](https://img.shields.io/badge/download-APK%20v1.0.0-e0a83f)](https://github.com/cfy2012/dustfall/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
@@ -10,7 +12,9 @@
 
 工程只有一个 `pygame` 依赖：**没有任何美术素材**（建筑、人物、地面、光照全部用代码画），**没有任何音频文件**（枪声、马蹄、口哨、风声都是启动时用波形合成的）。源码在 Windows / Linux / macOS 上直接跑，也能用这份仓库自带的 GitHub Actions 一键编译成 Android APK。
 
-> **下载 APK**：到 [Releases](https://github.com/cfy2012/dustfall/releases/latest) 取 `dustfall-1.0.0-arm64-v8a-debug.apk`，Android 7.0+ / arm64 设备可直接安装。
+> **直接玩（推荐）**：**[cfy2012.github.io/dustfall](https://cfy2012.github.io/dustfall/)** —— 网页版，iPhone / iPad / 安卓 / 电脑浏览器打开就能玩，不用装任何东西（iPhone 装不了 APK，走这条路）。
+>
+> **Android**：到 [Releases](https://github.com/cfy2012/dustfall/releases/latest) 取 `dustfall-1.0.0-arm64-v8a-debug.apk`，Android 7.0+ / arm64 设备可直接安装。
 
 ## 截图
 
@@ -107,6 +111,34 @@ pip install "buildozer==1.5.0" "cython==0.29.36"
 buildozer android debug      # 产物在 bin/
 ```
 
+## 网页版（iPhone / iPad 直接玩）
+
+**地址：<https://cfy2012.github.io/dustfall/>**
+
+pygame 通过 [pygbag](https://pygame-web.github.io/) 编译成 WebAssembly，在浏览器里跑完整的 CPython 3.12 + pygame-ce 2.5.7。构建和发布也全在 GitHub Actions 里（`.github/workflows/web.yml`）：push 到 `main` → pygbag 打包 → 打补丁 → 部署到 GitHub Pages。
+
+```bash
+# 本地想自己打一份（需要 Python 3.12）
+pip install "pygbag==0.9.3"
+mkdir _web && cp *.py _web/ && cp docs/icon.png _web/favicon.png
+python -m pygbag --build --width 1280 --height 720 --app_name dustfall --ume_block 0 --package dustfall _web
+python tools/patch_web.py _web/build/web
+python -m http.server 8765 --directory _web/build/web   # 用 127.0.0.1:8765 打开，不要用 localhost
+```
+
+`tools/patch_web.py` 做了两件事：
+
+1. **把运行时 CDN 换到 jsDelivr 镜像**。pygbag 默认从 `pygame-web.github.io` 拉约 21 MB 的 CPython + SDL2 运行时，国内这条线被限速到几十 KB/s，页面基本加载不完；换成同一批文件的 jsDelivr 镜像后实测能到 400 KB/s 左右。
+2. 写入中文标题、viewport 和一段让 canvas 居中铺满的 CSS。
+
+**要知道的几点**
+
+- 第一次打开要下 **约 21 MB** 运行时，慢网下需要 1–3 分钟，进度条走完才开始；之后浏览器会缓存，再打开就快了。加载卡住时可以刷新一次。
+- **网页版是静音的**：iOS Safari 不允许没有用户手势就出声，所以 `main.py` 在 `emscripten` 下直接把 `S.AU` 置空。
+- 触屏操作和安卓版一致：左半屏摇杆移动（推到底疾跑）、右半屏点住瞄准开火、右侧圆钮死眼 / 套索 / 互动 / 装填 / 补剂、右下 1·2·3 换枪。
+- 游戏是 1280×720 横屏，**手机上请横过来玩**。
+- iOS 中文系统字体可用，但为和 APK 保持一致，界面仍是英文。
+
 ## 目录结构
 
 ```
@@ -121,10 +153,13 @@ dustfall/
 ├── render.py        # 渲染：世界、HUD、准星、小地图、标题/暂停/结算界面
 ├── gfx.py           # 字体、文字缓存、发光/阴影贴图、暗角与叠加层
 ├── audio.py         # 音效合成（无音频文件，启动时用波形生成）
-├── touch.py         # Android 触摸控制层（虚拟摇杆 + 点射 + 功能键）
+├── touch.py         # 触摸控制层（虚拟摇杆 + 点射 + 功能键，Android / 浏览器共用）
+├── tools/patch_web.py  # pygbag 产物的落地补丁（换 CDN 镜像、标题、viewport、CSS）
 ├── recipes/pygame/  # python-for-android 本地 pygame 配方（2.6.1）
 ├── docs/            # 截图与图标
-└── .github/workflows/android.yml  # 一键出 APK
+└── .github/workflows/
+    ├── android.yml  # 一键出 APK
+    └── web.yml      # 一键出网页版并发布 GitHub Pages
 ```
 
 ## 技术说明
@@ -137,8 +172,9 @@ dustfall/
 ## 已知限制
 
 - Android 上系统没有中文字体（没有 msyh / Noto CJK），游戏会自动退回**英文界面**。想显示中文：把任意 CJK 字体放进工程，并在 `gfx.init_fonts()` 的候选路径里加一条。
+- 网页版**没有声音**（iOS 禁止无手势自动播放），且首次加载要下 21 MB 运行时。
 - 移动端是后期适配的触摸操作，桌面键鼠才是原始手感。
-- 只编了 `arm64-v8a`；很老的 32 位设备装不上。
+- 只编了 `arm64-v8a` 的 APK；很老的 32 位设备装不上（网页版不受此限制）。
 
 ## 许可
 

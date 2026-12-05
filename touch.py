@@ -48,9 +48,10 @@ ACTION_KEYS = {
 
 
 def is_touch_device():
-    """p4a 启动时会注入 ANDROID_ARGUMENT；本地调试可用环境变量强开。"""
+    """p4a 启动时会注入 ANDROID_ARGUMENT；浏览器里是 emscripten；本地调试可用环境变量强开。"""
     return (os.environ.get('ANDROID_ARGUMENT') is not None
             or sys.platform.startswith('android')
+            or sys.platform.startswith('emscripten')
             or os.environ.get('DUSTFALL_TOUCH') == '1')
 
 
@@ -66,6 +67,12 @@ class TouchInput:
         self.hold_keys = set()
         self._move_keys = set()
         self._pressed_btns = {}
+        self._owned_mouse = False
+        self._last_touch_ms = -9999
+
+    def from_touch(self):
+        """最近这段时间内有过触摸事件（浏览器会把触摸额外合成鼠标事件，需要丢掉）。"""
+        return pygame.time.get_ticks() - self._last_touch_ms < 500
 
     # ---------- 坐标 ----------
     def to_screen(self, ev):
@@ -95,6 +102,7 @@ class TouchInput:
     # ---------- 事件 ----------
     def handle_event(self, ev):
         """返回 True 表示已消费；返回 False 表示交给主循环当点击处理。"""
+        self._last_touch_ms = pygame.time.get_ticks()
         if ev.type == FINGER_DOWN:
             pos = self.to_screen(ev)
             if S.state != 'play':
@@ -170,6 +178,9 @@ class TouchInput:
         self.aim_fid = None
         self.stick_vec = Vector2()
         self.fire = False
+        if self._owned_mouse:
+            S.mouse_down = False
+        self._owned_mouse = False
         for k in list(self.hold_keys):
             S.held.discard(k)
         self.hold_keys.clear()
@@ -203,8 +214,14 @@ class TouchInput:
         S.held |= want
         S.held |= self.hold_keys
         self._move_keys = want
-        S.mouse = Vector2(self.aim)
-        S.mouse_down = self.fire
+        if self.aim_fid is not None:
+            # 只有手指真的按在右半屏时才接管准星，桌面浏览器用鼠标时不受影响
+            S.mouse = Vector2(self.aim)
+            S.mouse_down = True
+            self._owned_mouse = True
+        elif self._owned_mouse:
+            S.mouse_down = False
+            self._owned_mouse = False
 
     # ---------- 绘制 ----------
     def draw(self):
