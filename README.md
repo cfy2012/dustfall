@@ -1,6 +1,7 @@
 # 尘落镇 · 黑水港 DUSTFALL
 
 [![Android APK](https://github.com/cfy2012/dustfall/actions/workflows/android.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/android.yml)
+[![下载 APK](https://img.shields.io/badge/download-APK%20v1.0.0-e0a83f)](https://github.com/cfy2012/dustfall/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
 ![pygame](https://img.shields.io/badge/pygame-2.6-black)
@@ -8,6 +9,8 @@
 一个西部题材的 2D 俯视角抢劫射击小游戏。两张地图、三把枪、套索捆人、死眼慢放、抢完三票被全镇通缉，然后骑着马逃到边境。
 
 工程只有一个 `pygame` 依赖：**没有任何美术素材**（建筑、人物、地面、光照全部用代码画），**没有任何音频文件**（枪声、马蹄、口哨、风声都是启动时用波形合成的）。源码在 Windows / Linux / macOS 上直接跑，也能用这份仓库自带的 GitHub Actions 一键编译成 Android APK。
+
+> **下载 APK**：到 [Releases](https://github.com/cfy2012/dustfall/releases/latest) 取 `dustfall-1.0.0-arm64-v8a-debug.apk`，Android 7.0+ / arm64 设备可直接安装。
 
 ## 截图
 
