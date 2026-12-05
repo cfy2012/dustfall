@@ -80,7 +80,7 @@ def patch(folder: Path, cdn: str, pkg: str = PKG_INDEX_MIRROR) -> None:
         html = html.replace("</head>", EXTRA_HEAD + "</head>", 1)
 
     # 左下角给一个回入口页的开关，手机版 ↔ 电脑版可以互相切换
-    if "ver-switch" not in html:
+    if 'id="ver-switch"' not in html:
         html = html.replace("</body>", VER_SWITCH + "\n</body>", 1)
 
     index.write_text(html, encoding="utf-8")

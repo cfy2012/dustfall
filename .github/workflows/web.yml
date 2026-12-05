@@ -42,18 +42,21 @@ jobs:
           mkdir -p site/desktop site/mobile
           for mode in desktop mobile; do
             echo "===== building $mode ====="
-            rm -rf webapp
-            mkdir -p webapp
-            cp *.py webapp/
-            cp docs/icon.png webapp/favicon.png
-            printf "MODE = '%s'\n" "$mode" > webapp/webmode.py
+            # 每个档位用不同的应用目录名：产物 webapp_desktop.tar.gz / webapp_mobile.tar.gz，
+            # 浏览器缓存不会把手机版和电脑版串在一起
+            app="webapp_$mode"
+            rm -rf "$app"
+            mkdir -p "$app"
+            cp *.py "$app/"
+            cp docs/icon.png "$app/favicon.png"
+            printf "MODE = '%s'\n" "$mode" > "$app/webmode.py"
             python -m pygbag --build --width 1280 --height 720 \
-              --app_name dustfall --ume_block 0 --package dustfall webapp 2>&1 | tail -20
-            test -f webapp/build/web/index.html
-            test -n "$(ls webapp/build/web/*.tar.gz)"
-            cp docs/icon.png webapp/build/web/favicon.png
-            python tools/patch_web.py webapp/build/web
-            cp -r webapp/build/web/. "site/$mode/"
+              --app_name dustfall --ume_block 0 --package dustfall "$app" 2>&1 | tail -20
+            test -f "$app/build/web/index.html"
+            test -n "$(ls "$app"/build/web/*.tar.gz)"
+            cp docs/icon.png "$app/build/web/favicon.png"
+            python tools/patch_web.py "$app/build/web"
+            cp -r "$app/build/web/." "site/$mode/"
           done
           cp web/index.html site/index.html
           touch site/.nojekyll
