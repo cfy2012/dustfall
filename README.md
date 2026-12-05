@@ -120,10 +120,10 @@ pygame 通过 [pygbag](https://pygame-web.github.io/) 编译成 WebAssembly，�
 ```bash
 # 本地想自己打一份（需要 Python 3.12）
 pip install "pygbag==0.9.3"
-mkdir _web && cp *.py _web/ && cp docs/icon.png _web/favicon.png
-python -m pygbag --build --width 1280 --height 720 --app_name dustfall --ume_block 0 --package dustfall _web
-python tools/patch_web.py _web/build/web
-python -m http.server 8765 --directory _web/build/web   # 用 127.0.0.1:8765 打开，不要用 localhost
+mkdir webapp && cp *.py webapp/ && cp docs/icon.png webapp/favicon.png
+python -m pygbag --build --width 1280 --height 720 --app_name dustfall --ume_block 0 --package dustfall webapp
+python tools/patch_web.py webapp/build/web
+python -m http.server 8765 --directory webapp/build/web   # 用 127.0.0.1:8765 打开，不要用 localhost
 ```
 
 `tools/patch_web.py` 做了两件事：

@@ -15,3 +15,7 @@ bin/
 *.apk
 *.aab
 *.idsig
+
+# pygbag 的临时目录与产物（由 CI 或本地命令生成）
+webapp/
+_web/

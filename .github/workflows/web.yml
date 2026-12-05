@@ -37,20 +37,22 @@ jobs:
 
       - name: Stage app directory
         run: |
-          mkdir -p _web
-          cp *.py _web/
-          cp docs/icon.png _web/favicon.png
+          rm -rf webapp
+          mkdir -p webapp
+          cp *.py webapp/
+          cp docs/icon.png webapp/favicon.png
 
       - name: Build with pygbag
         run: |
           set -o pipefail
           python -m pygbag --build --width 1280 --height 720 \
-            --app_name dustfall --ume_block 0 --package dustfall _web 2>&1 | tail -40
-          test -f _web/build/web/index.html
-          test -f _web/build/web/webapp.tar.gz
-          cp docs/icon.png _web/build/web/favicon.png
-          python tools/patch_web.py _web/build/web
-          ls -la _web/build/web
+            --app_name dustfall --ume_block 0 --package dustfall webapp 2>&1 | tail -40
+          test -f webapp/build/web/index.html
+          ls webapp/build/web
+          test -n "$(ls webapp/build/web/*.tar.gz)"
+          cp docs/icon.png webapp/build/web/favicon.png
+          python tools/patch_web.py webapp/build/web
+          ls -la webapp/build/web
 
       - uses: actions/configure-pages@v5
         with:
@@ -58,7 +60,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _web/build/web
+          path: webapp/build/web
 
   deploy:
     needs: build
