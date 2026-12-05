@@ -25,9 +25,16 @@ EXTRA_HEAD = """<meta name="viewport" content="width=device-width, initial-scale
 <style>
   html, body { margin: 0; height: 100%; background: #12100c; overflow: hidden;
                -webkit-tap-highlight-color: transparent; }
-  canvas { display: block; margin: 0 auto; max-width: 100vw; max-height: 100vh;
-           image-rendering: pixelated; image-rendering: crisp-edges;
-           touch-action: none; }
+  # 画布尺寸自己算死成 16:9，避免 pygbag 模板把它拉成正方形（会同时影响鼠标映射）
+  # 注意：必须 !important，emscripten 启动后会写内联 style 覆盖样式表
+  #canvas { position: fixed !important; inset: 0 !important; margin: auto !important;
+            width: min(100vw, 177.78vh) !important;
+            height: min(56.25vw, 100vh) !important;
+            background: #000; image-rendering: pixelated; image-rendering: crisp-edges;
+            touch-action: none; }
+  /* pygbag 会额外造一个 webgl 画布 #canvas3d 叠在 SDL 画布上面，把鼠标/触摸事件全吃掉
+     （准星不跟随、点 START 无反应都是它），这里直接让它不参与命中测试。 */
+  #canvas3d { display: none !important; pointer-events: none !important; }
   #ver-switch { position: fixed; left: 8px; bottom: 8px; z-index: 9;
                 font: 12px/1.6 -apple-system, "PingFang SC", sans-serif;
                 color: #9d8c6b; background: rgba(18,15,10,.72); border: 1px solid #3a2f1e;
