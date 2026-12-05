@@ -57,7 +57,7 @@ def is_touch_device():
         # 网页版打了两份：desktop 那份不要触摸层，否则电脑浏览器里会顶着一套虚拟摇杆
         try:
             import webmode
-            return not webmode.is_desktop()
+            return webmode.MODE != 'desktop'
         except Exception:
             return True
     return False
