@@ -64,6 +64,13 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "buildozer==1.5.0" "cython==0.29.36" virtualenv
 
+      - name: Drop cached pygame build
+        run: |
+          # 缓存里可能躺着一份旧的 pygame 产物（.so 缺 SIMD 符号），
+          # 配方改了但 p4a 不一定会重编，这里直接删掉让它重建。
+          rm -rf .buildozer/android/platform/build-*/build/other_builds/pygame* || true
+          rm -rf .buildozer/android/platform/build-*/build/python-installs/*/*/pygame || true
+
       - name: Build debug APK
         run: |
           set -o pipefail

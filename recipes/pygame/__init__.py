@@ -56,6 +56,15 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
                 png_includes="-I" + png_inc_dir,
                 freetype_includes=""
             )
+            # p4a 的 Android 模板漏了 SIMD blit 的两个源文件，而 alphablit.c 在
+            # x86_64（__SSE2__）和 aarch64（NEON）上都会引用它们，会让 surface.so
+            # 报 cannot locate symbol alphablit_alpha_sse2_argb_surf_alpha。
+            if "simd_blitters_sse2.c" not in setup_file:
+                setup_file = setup_file.replace(
+                    "surface src_c/surface.c",
+                    "surface src_c/simd_blitters_sse2.c src_c/simd_blitters_avx2.c src_c/surface.c",
+                    1,
+                )
             open("Setup", "w").write(setup_file)
 
     def get_recipe_env(self, arch):
