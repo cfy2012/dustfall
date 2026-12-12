@@ -1,19 +1,10 @@
 # 尘落镇 · 黑水港 DUSTFALL
 
-[![Android APK](https://github.com/cfy2012/dustfall/actions/workflows/android.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/android.yml)
-[![Web Build](https://github.com/cfy2012/dustfall/actions/workflows/web.yml/badge.svg)](https://github.com/cfy2012/dustfall/actions/workflows/web.yml)
-[![手机网页版](https://img.shields.io/badge/play-手机版%20Mobile-e0a83f)](https://cfy2012.github.io/dustfall/mobile/)
-[![电脑网页版](https://img.shields.io/badge/play-电脑版%20Desktop-e0a83f)](https://cfy2012.github.io/dustfall/desktop/)
-[![下载 APK](https://img.shields.io/badge/download-APK%20v1.0.0-e0a83f)](https://github.com/cfy2012/dustfall/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![pygame](https://img.shields.io/badge/pygame-2.6-black)
+一个西部题材的 2D 俯视角抢劫射击小游戏。两张地图、三把枪、套索捆人、死眼慢放，抢完三票被全镇通缉，然后骑马逃到边境。
 
-一个西部题材的 2D 俯视角抢劫射击小游戏。两张地图、三把枪、套索捆人、死眼慢放、抢完三票被全镇通缉，然后骑着马逃到边境。
+只依赖 `pygame`。画面和音效都在运行时生成，仓库里没有图片和音频文件。Windows / Linux / macOS 上装好 pygame 直接跑源码，安卓包在 CI 上编译。
 
-工程只有一个 `pygame` 依赖：**没有任何美术素材**（建筑、人物、地面、光照全部用代码画），**没有任何音频文件**（枪声、马蹄、口哨、风声都是启动时用波形合成的）。源码在 Windows / Linux / macOS 上直接跑，也能用这份仓库自带的 GitHub Actions 一键编译成 Android APK。
-
-> **直接玩（推荐）**：**[cfy2012.github.io/dustfall](https://cfy2012.github.io/dustfall/)** —— 网页版，打开就分流到对应版本，不用装任何东西（iPhone 装不了 APK，走这条路）。
+> **在线版**：**[cfy2012.github.io/dustfall](https://cfy2012.github.io/dustfall/)** —— 打开后按设备分流，不用安装（iOS 装不了 APK，走这条）。
 > - 手机 / 平板 → [手机版（触屏）](https://cfy2012.github.io/dustfall/mobile/)：左半屏摇杆、右半屏点射、右侧功能圆钮
 > - 电脑 → [电脑版（键鼠）](https://cfy2012.github.io/dustfall/desktop/)：WASD 走位、鼠标瞄准射击
 >
@@ -94,7 +85,7 @@ python main.py
 
 ## 打包 Android APK
 
-**不需要在本机装 Android SDK / NDK。** APK 全部在 GitHub Actions 里编译：
+本机不用装 Android SDK / NDK，包在 GitHub Actions 上出：
 
 1. push 到 `main`，或在 Actions 页手动 `Run workflow`；
 2. 构建完成后在 **Actions → 对应 run → Artifacts → `dustfall-apk`** 下载 zip，里面是 `dustfall-1.0.0-arm64-v8a_x86_64-debug.apk`；
@@ -166,7 +157,7 @@ dustfall/
 ├── combat.py        # 战斗：射击、伤害、击杀、捆缚、套索、死眼、炸弹、抢劫结算
 ├── render.py        # 渲染：世界、HUD、准星、小地图、标题/暂停/结算界面
 ├── gfx.py           # 字体、文字缓存、发光/阴影贴图、暗角与叠加层
-├── audio.py         # 音效合成（无音频文件，启动时用波形生成）
+├── audio.py         # 音效合成（启动时用波形生成）
 ├── touch.py         # 触摸控制层（虚拟摇杆 + 点射 + 功能键，Android / 手机网页版共用）
 ├── webmode.py       # 网页版档位开关（mobile / desktop / auto，CI 打包时覆盖）
 ├── tools/patch_web.py  # pygbag 产物的落地补丁（换 CDN 镜像、PYGPI、标题、CSS、版本切换）
@@ -174,16 +165,16 @@ dustfall/
 ├── recipes/pygame/  # python-for-android 本地 pygame 配方（2.6.1）
 ├── docs/            # 截图与图标
 └── .github/workflows/
-    ├── android.yml  # 一键出 APK
-    └── web.yml      # 一键出两个网页版并发布 GitHub Pages
+    ├── android.yml  # 构建 APK
+    └── web.yml      # 构建两个网页版并发布 Pages
 ```
 
-## 技术说明
+## 实现
 
-- **无素材**：地面用逐像素噪点 + 椭圆色斑生成，建筑是矩形叠色块，人物是圆形 + 简单几何；光照用 `SRCALPHA` 叠加与径向渐变的发光贴图。
-- **无音频文件**：`audio.py` 用 `array` 直接生成 16bit PCM 送进 `pygame.mixer.Sound(buffer=...)`，枪声是低通噪声 + 正弦衰减，风声是滤波噪声长音。
-- **渲染**：固定 1280×720 逻辑分辨率，桌面可缩放窗口；Android 用 `SCALED | FULLSCREEN` 等比铺满、自动补黑边，触摸坐标按黑边反算回逻辑坐标。
-- **状态机**：`title / play / pause / dead / win`，全部在 `state.py` 里共享，靠 `S.state` 切换。
+- **画面**：地面用逐像素噪点加椭圆色斑生成，建筑是矩形叠色块，人物是圆形加几何体；光照用 `SRCALPHA` 叠加和径向渐变贴图。
+- **声音**：`audio.py` 用 `array` 生成 16bit PCM 直接交给 `pygame.mixer.Sound(buffer=...)`，枪声是低通噪声加正弦衰减，风声是滤波噪声。
+- **渲染**：固定 1280×720 逻辑分辨率，桌面端可缩放窗口；Android 用 `SCALED | FULLSCREEN` 等比铺满、自动补黑边，触摸坐标按黑边反算回逻辑坐标。
+- **状态机**：`title / play / pause / dead / win`，都在 `state.py` 里，靠 `S.state` 切换。
 
 ## 已知限制
 
@@ -196,4 +187,4 @@ dustfall/
 
 [MIT](LICENSE) © 2026 cfy2012
 
-代码、画面、音效全部由本项目自己生成，没有使用任何第三方美术或音频素材。
+画面和音效都由本项目的代码生成，没有引入第三方美术或音频文件。
