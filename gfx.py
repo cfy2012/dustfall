@@ -1,4 +1,4 @@
-import pygame, math, random, os, glob
+import pygame, math, random, os, glob, sys
 from data import *
 import state as S
 
@@ -17,12 +17,20 @@ def init_fonts():
                 return
             except Exception:
                 pass
-    m = pygame.font.match_font('microsoftyahei,simhei,notosanscjksc,wenquanyimicrohei,pingfangsc,heitisc,arialunicodems')
+    # 安卓 / 浏览器里没有 fc-list，pygame 的 sysfont 会尝试跑子进程然后抛 PermissionError，
+    # 找不到字体文件就直接用 pygame 自带的默认字体。
+    android = sys.platform.startswith('android') or 'ANDROID_ARGUMENT' in os.environ
+    m = None
+    if not android:
+        try:
+            m = pygame.font.match_font('microsoftyahei,simhei,notosanscjksc,wenquanyimicrohei,pingfangsc,heitisc,arialunicodems')
+        except Exception:
+            m = None
     if m:
         S.FONT_PATH = m
         S.CJK = True
     else:
-        S.FONT_PATH = pygame.font.match_font('dejavusans,arial')
+        S.FONT_PATH = None
 
 
 def font(size, bold=False):
@@ -32,7 +40,8 @@ def font(size, bold=False):
             f = pygame.font.Font(S.FONT_PATH, size)
             f.set_bold(bold)
         else:
-            f = pygame.font.SysFont('arial', size, bold=bold)
+            f = pygame.font.Font(None, size)
+        f.set_bold(bold)
         S._fcache[k] = f
     return S._fcache[k]
 
