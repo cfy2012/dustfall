@@ -244,7 +244,7 @@ def spawn_boss():
     pts = [p for p in S.wmap['spawns'] if 420 < (Vector2(p) - S.player.pos).length() < 1100]
     pos = random.choice(pts) if pts else (S.player.pos.x + 500, S.player.pos.y)
     S.boss = Enemy('boss', pos)
-    S.boss.maxhp = ETYPES['boss']['hp'] * DIFFS[S.diff]['hp'] * (1.25 if S.map_idx else 1.0)
+    S.boss.maxhp = ETYPES['boss']['hp'] * DIFFS[S.diff]['hp'] * (1 + 0.25 * S.wmap.get('tier', 0))
     S.boss.hp = S.boss.maxhp
     S.enemies.append(S.boss)
     show_banner(S.T(S.wmap['boss_name'] + ' 来了', S.wmap['boss_en'] + ' ARRIVES'), S.T('甩套索对他无效 —— 用枪说话', 'Ropes do not work on him. Use lead.'))
@@ -293,8 +293,7 @@ def update_bombs(wdt):
 
 def pick_kind():
     s = int(S.game['wanted'])
-    if S.map_idx:
-        s = min(5, s + 1)
+    s = min(5, s + S.wmap.get('tier', 0))
     if s <= 0:
         return random.choice(['bandit', 'bandit', 'outlaw'])
     if s == 1:
@@ -302,8 +301,10 @@ def pick_kind():
     if s == 2:
         return random.choice(['outlaw', 'deputy', 'deputy', 'marshal'])
     if s == 3:
-        return random.choice(['deputy', 'deputy', 'marshal', 'hunter', 'outlaw'])
-    return random.choice(['deputy', 'marshal', 'hunter', 'hunter', 'outlaw'])
+        return random.choice(['deputy', 'deputy', 'marshal', 'hunter', 'bruiser'])
+    if s == 4:
+        return random.choice(['deputy', 'marshal', 'hunter', 'hunter', 'bruiser', 'sharpshooter'])
+    return random.choice(['marshal', 'hunter', 'hunter', 'bruiser', 'sharpshooter'])
 
 
 def queue_spawn(kind, pos, delay):
@@ -338,23 +339,21 @@ def complete_rob(z):
     if S.AU:
         S.AU.play('cash')
     response_wave(S.game['stage'] - 1)
-    if S.game['stage'] == 1:
-        S.player.unlocked[1] = True
-        S.player.res[1] += 40
-        S.player.weapon = 1
-        S.player.mags[1] = WEAPONS[1]['mag']
-        add_notif(S.T('获得：连发步枪（按 2 切换）', 'UNLOCKED: Repeater (key 2)'))
-        if S.AU:
-            S.AU.play('unlock')
-    elif S.game['stage'] == 2:
-        S.player.unlocked[2] = True
-        S.player.res[2] += 12
-        S.player.weapon = 2
-        S.player.mags[2] = WEAPONS[2]['mag']
-        add_notif(S.T('获得：双管霰弹枪（按 3 切换）', 'UNLOCKED: Shotgun (key 3)'))
-        if S.AU:
-            S.AU.play('unlock')
-    elif S.game['stage'] == 3:
+    unlocks = S.wmap.get('unlocks', (1, 2))
+    if S.game['stage'] in (1, 2):
+        wi = unlocks[S.game['stage'] - 1]
+        if 0 <= wi < len(WEAPONS):
+            w = WEAPONS[wi]
+            fresh = not S.player.unlocked[wi]
+            S.player.unlocked[wi] = True
+            S.player.res[wi] += w.get('unlock_ammo', 12) if fresh else w.get('ammo_pick', 6) * 2
+            S.player.weapon = wi
+            S.player.mags[wi] = w['mag']
+            if fresh:
+                add_notif(S.T('获得：%s（按 %d 切换）' % (w['name'], wi + 1), 'UNLOCKED: %s (key %d)' % (w['en'], wi + 1)))
+                if S.AU:
+                    S.AU.play('unlock')
+    if S.game['stage'] == 3:
         S.game['wanted'] = 4
         S.game['bossT'] = 10
         add_notif(S.T('全镇通缉！逃往' + S.wmap['escape_name'] + '！', 'WANTED! Run for ' + S.wmap['escape_en'] + '!'), True)
@@ -396,9 +395,9 @@ def fire():
     mx, my = S.player.pos.x + math.cos(S.player.aim) * 24, S.player.pos.y + math.sin(S.player.aim) * 24
     S.parts.append({'x': mx, 'y': my, 'vx': 0, 'vy': 0, 't': 0.06, 'life': 0.06, 'size': 16, 'color': (255, 210, 110), 'kind': 'flash', 'g': 0, 'rot': 0, 'vr': 0})
     S.parts.append({'x': S.player.pos.x, 'y': S.player.pos.y, 'vx': math.cos(S.player.aim + 1.8) * 80, 'vy': math.sin(S.player.aim + 1.8) * 80 - 40, 't': 0.5, 'life': 0.5, 'size': 2, 'color': GOLD, 'kind': 'shell', 'g': 260, 'rot': 0, 'vr': 12})
-    S.cam['trauma'] = min(1, S.cam['trauma'] + (0.12 if S.player.weapon == 2 else 0.06))
+    S.cam['trauma'] = min(1, S.cam['trauma'] + w.get('shake', 0.06))
     if S.AU:
-        S.AU.play(['revolver', 'rifle', 'shotgun'][S.player.weapon], 0.8)
+        S.AU.play(w.get('sfx', 'revolver'), 0.8)
 
 
 def switch_weapon(i):
@@ -418,8 +417,9 @@ def switch_weapon(i):
 
 
 def cycle_weapon(d):
-    for k in range(1, 4):
-        i = (S.player.weapon + d * k) % 3
+    n = len(WEAPONS)
+    for k in range(1, n + 1):
+        i = (S.player.weapon + d * k) % n
         if S.player.unlocked[i]:
             switch_weapon(i)
             return

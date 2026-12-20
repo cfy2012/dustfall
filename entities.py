@@ -1,6 +1,6 @@
 import random
 from pygame.math import Vector2
-from data import ETYPES, DIFFS
+from data import ETYPES, DIFFS, WEAPONS
 import state as S
 
 
@@ -15,9 +15,9 @@ class Player:
         self.de_on = False
         self.tonics = 2
         self.weapon = 0
-        self.mags = [6, 10, 2]
-        self.res = [-1, 60, 24]
-        self.unlocked = [True, False, False]
+        self.mags = [w['mag'] for w in WEAPONS]
+        self.res = [w.get('res0', 0) for w in WEAPONS]
+        self.unlocked = [i == 0 for i in range(len(WEAPONS))]
         self.dmg_mult = 1.0
         self.cool = 0
         self.reload_t = 0
@@ -50,7 +50,7 @@ class Enemy:
         self.pos = Vector2(pos)
         self.vel = Vector2()
         self.r = c['r']
-        scale = DIFFS[S.diff]['hp'] * (1 + S.game.get('wanted', 0) * 0.05) * (1.22 if S.map_idx else 1.0)
+        scale = DIFFS[S.diff]['hp'] * (1 + S.game.get('wanted', 0) * 0.05) * (1 + 0.22 * S.wmap.get('tier', 0))
         self.maxhp = c['hp'] * scale
         self.hp = self.maxhp if hp is None else hp
         self.cool = random.uniform(0.3, 1.2)

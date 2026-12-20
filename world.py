@@ -89,8 +89,12 @@ def build_world(mi):
         S.tumble.append({'x': rng.randrange(WW), 'y': rng.randrange(200, 1450), 'v': rng.uniform(45, 100), 'rot': rng.uniform(0, 6)})
     for i in range(2):
         S.birds.append({'a': rng.uniform(0, 6), 'r': 260 + i * 90, 'sp': 0.14 + i * 0.05})
-    for i in range(28):
-        S.motes.append({'x': rng.randrange(WW), 'y': rng.randrange(WH), 'vx': rng.uniform(8, 24), 'vy': rng.uniform(-14, -2) if S.wmap['night'] else rng.uniform(-6, 6)})
+    if S.wmap['ambient'] == 'snow':
+        for i in range(46):
+            S.motes.append({'x': rng.randrange(WW), 'y': rng.randrange(WH), 'vx': rng.uniform(-14, 14), 'vy': rng.uniform(26, 62)})
+    else:
+        for i in range(28):
+            S.motes.append({'x': rng.randrange(WW), 'y': rng.randrange(WH), 'vx': rng.uniform(8, 24), 'vy': rng.uniform(-14, -2) if S.wmap['night'] else rng.uniform(-6, 6)})
     if S.wmap['ambient'] == 'fog':
         for i in range(7):
             S.fogs.append({'x': rng.randrange(WW), 'y': rng.randrange(300, WH - 100), 'v': rng.uniform(10, 26), 's': rng.randint(160, 300), 'a': rng.randint(16, 30)})

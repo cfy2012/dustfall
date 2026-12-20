@@ -19,7 +19,7 @@ CDN_UPSTREAM = "https://pygame-web.github.io/cdn/"
 CDN_MIRROR = "https://gcore.jsdelivr.net/gh/pygame-web/cdn@main/"
 # pep0723 的包仓库：不设的话 pygame 的 wasm 轮子仍然从 pygame-web.github.io 拉
 PKG_INDEX_MIRROR = "https://gcore.jsdelivr.net/gh/pygame-web/cdn@main/"
-TITLE = "尘落镇·黑水港 DUSTFALL"
+TITLE = "尘落镇·黑水港·白霜岭 DUSTFALL"
 
 EXTRA_HEAD = """<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>

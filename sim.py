@@ -131,8 +131,8 @@ def update_player(pdt, dt, keys):
         combat.use_tonic()
     if pygame.K_r in S.pressed:
         combat.start_reload()
-    for k, i in [(pygame.K_1, 0), (pygame.K_2, 1), (pygame.K_3, 2)]:
-        if k in S.pressed:
+    for i in range(len(WEAPONS)):
+        if pygame.K_1 + i in S.pressed:
             combat.switch_weapon(i)
     if S.player.de_on:
         S.player.de -= 20 * DIFFS[S.diff]['de'] * dt
@@ -424,8 +424,8 @@ def update_pickups(wdt):
                 if S.AU:
                     S.AU.play('cash', 0.4)
             elif p['kind'] == 'ammo':
-                S.player.res[1] += 12
-                S.player.res[2] += 6
+                for i in range(1, len(WEAPONS)):
+                    S.player.res[i] += WEAPONS[i].get('ammo_pick', 6)
                 combat.floater(S.player.pos.x, S.player.pos.y - 20, S.T('弹药', 'AMMO'), STEEL)
                 if S.AU:
                     S.AU.play('tick')

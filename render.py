@@ -96,6 +96,14 @@ def draw_prop(kind, o, ox, oy):
             sway = math.sin(S.mill_a * 1.4 + i) * 4
             pygame.draw.line(S.screen, (58, 78, 62), (x + i * 4, y + 6), (x + i * 4 + sway, y - s), 2)
             pygame.draw.circle(S.screen, (96, 104, 76), (int(x + i * 4 + sway), int(y - s)), 2)
+    elif kind == 'pine':
+        s = o['s']
+        pygame.draw.rect(S.screen, (72, 50, 32), (x - 3, y - 2, 6, 14))
+        for k in range(3):
+            yy = y - 2 - k * int(s * 0.55)
+            w2 = int(s * (1 - k * 0.24))
+            pygame.draw.polygon(S.screen, (38, 78, 62), [(x - w2, yy), (x + w2, yy), (x, yy - int(s * 1.15))])
+            pygame.draw.polygon(S.screen, (232, 238, 246), [(x - w2 // 3, yy - 2), (x + w2 // 3, yy - 2), (x, yy - int(s * 0.34))])
     elif kind == 'rock':
         r = o['r']
         pygame.draw.ellipse(S.screen, (110, 106, 100), (x - r, y - r // 2, r * 2, r))
@@ -314,7 +322,7 @@ def draw_world():
         f()
     draw_lasso(ox, oy)
     draw_bombs(ox, oy)
-    if not S.wmap['night']:
+    if not S.wmap['night'] and S.wmap.get('tumble', True):
         for w in S.tumble:
             x, y = int(w['x'] + ox), int(w['y'] + oy)
             if -30 < x < S.W + 30 and -30 < y < S.H + 30:
@@ -360,7 +368,7 @@ def draw_world():
     for m in S.motes:
         x, y = int(m['x'] + ox), int(m['y'] + oy)
         if 0 < x < S.W and 0 < y < S.H:
-            S.screen.set_at((x, y), (255, 180, 90) if S.wmap['night'] else (230, 200, 140))
+            S.screen.set_at((x, y), (255, 180, 90) if S.wmap['night'] else ((248, 250, 255) if S.wmap['ambient'] == 'snow' else (230, 200, 140)))
     if S.state == 'play':
         px, py = int(S.player.pos.x + ox), int(S.player.pos.y + oy)
         if S.game['rob'] > 0:
@@ -496,13 +504,16 @@ def draw_hud():
         cy = wr.y + 40 + (i // 6) * 16
         pygame.draw.circle(S.screen, GOLD2 if i < S.player.mags[S.player.weapon] else (60, 40, 22), (cx, cy), 6)
         pygame.draw.circle(S.screen, INK, (cx, cy), 6, 1)
-    for i in range(3):
-        sx = wr.x + 12 + i * 72
-        sr = pygame.Rect(sx, wr.y + 84, 64, 22)
+    nw = len(WEAPONS)
+    swp = (236 - 24 - (nw - 1) * 6) // nw
+    for i in range(nw):
+        sx = wr.x + 12 + i * (swp + 6)
+        sr = pygame.Rect(sx, wr.y + 84, swp, 22)
         ok = S.player.unlocked[i]
         pygame.draw.rect(S.screen, (60, 40, 22) if not ok else ((90, 60, 26) if i == S.player.weapon else (40, 26, 14)), sr)
         pygame.draw.rect(S.screen, GOLD if i == S.player.weapon else (70, 46, 26), sr, 1)
-        label = S.T(['左轮', '步枪', '霰弹'][i], ['REV', 'REP', 'SG'][i]) if ok else S.T('锁', 'LOCK')
+        sh = WEAPONS[i].get('short', (WEAPONS[i]['name'][:2], WEAPONS[i]['en'][:3]))
+        label = S.T(sh[0], sh[1]) if ok else S.T('锁', 'LOCK')
         bt(S.screen, '%d %s' % (i + 1, label), sr.center, 11, CREAM if ok else (110, 80, 50), False, 'center')
     if S.player.reload_t > 0:
         bt(S.screen, S.T('装填中…', 'RELOADING…'), (wr.centerx, wr.y + 68), 12, STEEL, False, 'center')
@@ -575,12 +586,15 @@ def draw_crosshair():
 
 def draw_title():
     dim(130)
-    bt(S.screen, S.T('尘落镇 · 黑水港', 'DUSTFALL & BLACKWATER'), (S.W // 2, int(S.H * 0.11)), 48, CREAM, True, 'center')
-    bt(S.screen, 'D U S T F A L L   —   B L A C K W A T E R', (S.W // 2, int(S.H * 0.11) + 44), 16, GOLD2, True, 'center')
-    bt(S.screen, S.T('两章亡命路 · 套索 · 赏金王 · 存档续玩', 'Two chapters · Lasso · Bounty King · Save & continue'), (S.W // 2, int(S.H * 0.11) + 72), 14, (220, 200, 160), False, 'center')
+    bt(S.screen, S.T(' · '.join(m['name'] for m in MAPS), 'DUSTFALL'), (S.W // 2, int(S.H * 0.11)), 48, CREAM, True, 'center')
+    bt(S.screen, '   —   '.join(' '.join(m['en']) for m in MAPS), (S.W // 2, int(S.H * 0.11) + 44), 16, GOLD2, True, 'center')
+    cn = ['零', '一', '两', '三', '四', '五']
+    en_n = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five']
+    bt(S.screen, S.T('%s章亡命路 · 套索 · 赏金王 · 存档续玩' % cn[min(len(MAPS), 5)], '%s chapters · Lasso · Bounty King · Save & continue' % en_n[min(len(MAPS), 5)]), (S.W // 2, int(S.H * 0.11) + 72), 14, (220, 200, 160), False, 'center')
     S.title_maps = []
-    mw2, mh2 = 250, 62
-    x0 = S.W // 2 - (mw2 * 2 + 16) // 2
+    nm = len(MAPS)
+    mw2, mh2 = min(250, (S.W - 100 - (nm - 1) * 16) // nm), 62
+    x0 = S.W // 2 - (mw2 * nm + 16 * (nm - 1)) // 2
     for i, m in enumerate(MAPS):
         r = pygame.Rect(x0 + i * (mw2 + 16), int(S.H * 0.31), mw2, mh2)
         S.title_maps.append(r)
@@ -631,14 +645,24 @@ def draw_pause():
 def draw_end():
     dim(175)
     won = S.state == 'win'
-    nextmap = won and S.map_idx == 0
+    nextmap = won and S.map_idx + 1 < len(MAPS)
+    nxt = MAPS[S.map_idx + 1] if nextmap else None
     if won:
-        title = S.T('第一章 · 逃出生天', 'CHAPTER I · ESCAPED') if nextmap else S.T('传奇落幕', 'THE LEGEND ENDS')
+        if nextmap:
+            cn = ['一', '二', '三', '四', '五', '六']
+            rn = ['I', 'II', 'III', 'IV', 'V', 'VI']
+            title = S.T('第%s章 · 逃出生天' % cn[min(S.map_idx, 5)], 'CHAPTER %s · ESCAPED' % rn[min(S.map_idx, 5)])
+        else:
+            title = S.T('传奇落幕', 'THE LEGEND ENDS')
     else:
         title = S.T('你死在了' + S.wmap['name'], 'YOU DIED IN ' + S.wmap['en'])
     bt(S.screen, title, (S.W // 2, int(S.H * 0.15)), 44, GOLD2 if won else BLOOD2, True, 'center')
-    flavor = S.T('黑水港的灯还亮着 —— 带着钱和枪，继续下一章。', 'Blackwater still burns. Take the money and ride on.') if nextmap else (
-        S.T('两章亡命路走到尽头，通缉令会一直贴着。', 'Both chapters done. The posters stay up.') if won else S.T('终结你的：%s' % S.game['killer'], 'Killed by: %s' % S.game['killer']))
+    if nextmap:
+        flavor = S.T('%s还在前头 —— 带着钱和枪，继续下一章。' % nxt['name'], '%s still waits. Take the money and ride on.' % nxt['en'])
+    elif won:
+        flavor = S.T('%d章亡命路走到尽头，通缉令会一直贴着。' % len(MAPS), 'All %d chapters done. The posters stay up.' % len(MAPS))
+    else:
+        flavor = S.T('终结你的：%s' % S.game['killer'], 'Killed by: %s' % S.game['killer'])
     bt(S.screen, flavor, (S.W // 2, int(S.H * 0.15) + 44), 15, CREAM, False, 'center')
     acc = S.game['hits'] / S.game['shots'] * 100 if S.game['shots'] else 0
     t = int(S.game['time'])
@@ -664,7 +688,7 @@ def draw_end():
         bt(S.screen, rank, rr.center, 56, BLOOD2, True, 'center')
     S.end_btns = []
     if nextmap:
-        labs = [S.T('前往黑水港（Enter）', 'ON TO BLACKWATER (Enter)'), S.T('返回标题（T）', 'TITLE (T)')]
+        labs = [S.T('前往%s（Enter）' % nxt['name'], 'ON TO %s (Enter)' % nxt['en']), S.T('返回标题（T）', 'TITLE (T)')]
     else:
         labs = [S.T('再来一次（Enter）', 'RESTART (Enter)'), S.T('返回标题（T）', 'TITLE (T)')]
     for i, lb in enumerate(labs):

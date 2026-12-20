@@ -33,6 +33,7 @@ class Audio:
         s['revolver'] = self.shot(150, 14, 9, 0.8)
         s['rifle'] = self.shot(190, 18, 11, 0.7)
         s['shotgun'] = self.shot(95, 8, 6, 0.95)
+        s['handcannon'] = self.shot(64, 6, 4, 1.0)
         s['eshot'] = self.shot(210, 16, 10, 0.35)
         s['reload'] = self.mk(lambda t, p: (random.random() * 2 - 1) * (math.exp(-((p % 0.33) * 30)) * 0.5), 0.4, 0.5)
         s['dry'] = self.mk(lambda t, p: (random.random() * 2 - 1) * math.exp(-p * 40), 0.05, 0.4)

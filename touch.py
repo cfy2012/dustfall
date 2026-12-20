@@ -8,7 +8,7 @@ import sys
 import math
 import pygame
 from pygame.math import Vector2
-from data import W, H, CREAM
+from data import W, H, CREAM, WEAPONS
 import state as S
 
 FINGER_DOWN = getattr(pygame, 'FINGERDOWN', -1)
@@ -32,7 +32,7 @@ BUTTONS = [
     ('reload', Vector2(872, 452), 40),
     ('tonic', Vector2(872, 344), 40),
 ]
-WEAPON_BTNS = [(Vector2(1122, 548), 22, 0), (Vector2(1184, 548), 22, 1), (Vector2(1246, 548), 22, 2)]
+WEAPON_BTNS = [(Vector2(1246 - (len(WEAPONS) - 1 - i) * 62, 548), 22, i) for i in range(len(WEAPONS))]
 LABELS = {
     'de': ('死眼', 'DE'),
     'lasso': ('套索', 'ROPE'),

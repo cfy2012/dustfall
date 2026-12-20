@@ -12,6 +12,10 @@ from audio import Audio
 from touch import TouchInput, FINGER_EVENTS
 
 
+def has_next_map():
+    return S.map_idx + 1 < len(MAPS)
+
+
 def start_game(mi=None, carry=False):
     S.held.clear()
     S.mouse_down = False
@@ -40,8 +44,8 @@ def start_game(mi=None, carry=False):
         S.player.res = keep['res']
         S.player.tonics = keep['tonics']
         S.player.dmg_mult = keep['dmg_mult']
-        S.player.weapon = 2 if S.player.unlocked[2] else (1 if S.player.unlocked[1] else 0)
-        S.player.mags = [WEAPONS[i]['mag'] for i in range(3)]
+        S.player.weapon = max([i for i in range(len(WEAPONS)) if S.player.unlocked[i]] or [0])
+        S.player.mags = [WEAPONS[i]['mag'] for i in range(len(WEAPONS))]
     S.state = 'play'
     st = S.wmap['stages'][0]
     combat.show_banner(*(st[:2] if S.CJK else st[2:]))
@@ -126,8 +130,8 @@ def handle_click(pos):
         for i, r in enumerate(S.end_btns):
             if r.collidepoint(pos):
                 if i == 0:
-                    if S.state == 'win' and S.map_idx == 0:
-                        start_game(1, True)
+                    if S.state == 'win' and has_next_map():
+                        start_game(S.map_idx + 1, True)
                     else:
                         start_game(S.map_idx)
                 else:
@@ -154,7 +158,7 @@ def boot():
             pygame.mixer.init(SR, -16, 1, 512)
     except pygame.error:
         pass
-    pygame.display.set_caption('尘落镇 · 黑水港  DUSTFALL')
+    pygame.display.set_caption('尘落镇 · 黑水港 · 白霜岭  DUSTFALL')
     S.touch = TouchInput()
     if WEB:
         # 浏览器里画布尺寸由 pygbag 决定，按实际 surface 校正逻辑分辨率
@@ -248,8 +252,8 @@ def tick():
                 elif S.state == 'pause':
                     start_game(S.map_idx)
                 elif S.state in ('dead', 'win') and S.game['end_delay'] <= 0:
-                    if S.state == 'win' and S.map_idx == 0:
-                        start_game(1, True)
+                    if S.state == 'win' and has_next_map():
+                        start_game(S.map_idx + 1, True)
                     else:
                         start_game(S.map_idx)
             elif ev.key == pygame.K_t and S.state in ('pause', 'dead', 'win'):

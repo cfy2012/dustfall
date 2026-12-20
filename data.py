@@ -23,9 +23,10 @@ DIFFS = [
 ]
 
 WEAPONS = [
-    {'name': '牧民左轮', 'en': 'CATTLEMAN', 'dmg': 34, 'mag': 6, 'fire': 0.26, 'reload': 1.15, 'spread': 0.035, 'speed': 950, 'life': 0.85, 'pellets': 1},
-    {'name': '连发步枪', 'en': 'REPEATER', 'dmg': 26, 'mag': 10, 'fire': 0.15, 'reload': 1.5, 'spread': 0.02, 'speed': 1000, 'life': 1.0, 'pellets': 1},
-    {'name': '双管霰弹枪', 'en': 'SHOTGUN', 'dmg': 13, 'mag': 2, 'fire': 0.62, 'reload': 1.6, 'spread': 0.15, 'speed': 850, 'life': 0.32, 'pellets': 5},
+    {'name': '牧民左轮', 'en': 'CATTLEMAN', 'short': ('左轮', 'REV'), 'dmg': 34, 'mag': 6, 'fire': 0.26, 'reload': 1.15, 'spread': 0.035, 'speed': 950, 'life': 0.85, 'pellets': 1, 'sfx': 'revolver', 'shake': 0.06, 'res0': -1, 'ammo_pick': 0, 'unlock_ammo': 0},
+    {'name': '连发步枪', 'en': 'REPEATER', 'short': ('步枪', 'REP'), 'dmg': 26, 'mag': 10, 'fire': 0.15, 'reload': 1.5, 'spread': 0.02, 'speed': 1000, 'life': 1.0, 'pellets': 1, 'sfx': 'rifle', 'shake': 0.06, 'res0': 60, 'ammo_pick': 12, 'unlock_ammo': 40},
+    {'name': '双管霰弹枪', 'en': 'SHOTGUN', 'short': ('霰弹', 'SG'), 'dmg': 13, 'mag': 2, 'fire': 0.62, 'reload': 1.6, 'spread': 0.15, 'speed': 850, 'life': 0.32, 'pellets': 5, 'sfx': 'shotgun', 'shake': 0.12, 'res0': 24, 'ammo_pick': 6, 'unlock_ammo': 12},
+    {'name': '猎象枪', 'en': 'ELEPHANT GUN', 'short': ('猎象', 'ELE'), 'dmg': 95, 'mag': 2, 'fire': 0.72, 'reload': 2.0, 'spread': 0.045, 'speed': 1250, 'life': 1.3, 'pellets': 1, 'sfx': 'handcannon', 'shake': 0.14, 'res0': 0, 'ammo_pick': 4, 'unlock_ammo': 10},
 ]
 
 ETYPES = {
@@ -34,6 +35,8 @@ ETYPES = {
     'deputy': {'name': '副警长', 'en': 'DEPUTY', 'hp': 75, 'sp': 140, 'r': 14, 'dmg': 11, 'range': 320, 'fire': 1.6, 'wind': 0.42, 'bsp': 540, 'cash': (6, 14), 'coat': (74, 90, 114), 'hat': (58, 58, 68), 'law': True},
     'marshal': {'name': '警长', 'en': 'MARSHAL', 'hp': 115, 'sp': 125, 'r': 15, 'dmg': 17, 'range': 470, 'fire': 2.3, 'wind': 0.55, 'bsp': 640, 'cash': (10, 20), 'coat': (46, 46, 54), 'hat': (216, 208, 192), 'law': True},
     'hunter': {'name': '赏金猎人', 'en': 'BOUNTY HUNTER', 'hp': 160, 'sp': 150, 'r': 15, 'dmg': 7, 'pellets': 4, 'spread': 0.14, 'range': 230, 'fire': 2.2, 'wind': 0.5, 'bsp': 560, 'cash': (14, 26), 'coat': (36, 26, 26), 'hat': (106, 31, 31), 'law': True},
+    'bruiser': {'name': '帮派打手', 'en': 'BRUISER', 'hp': 135, 'sp': 152, 'r': 16, 'dmg': 22, 'melee': True, 'cool': 1.0, 'cash': (10, 18), 'coat': (96, 50, 44), 'hat': (42, 30, 28)},
+    'sharpshooter': {'name': '神枪手', 'en': 'SHARPSHOOTER', 'hp': 90, 'sp': 122, 'r': 14, 'dmg': 24, 'range': 560, 'fire': 2.6, 'wind': 0.7, 'bsp': 780, 'cash': (16, 28), 'coat': (52, 60, 48), 'hat': (36, 40, 32), 'law': True},
     'boss': {'name': '赏金王', 'en': 'BOUNTY KING', 'hp': 520, 'sp': 132, 'r': 20, 'dmg': 13, 'pellets': 5, 'spread': 0.17, 'range': 300, 'fire': 2.0, 'wind': 0.6, 'bsp': 580, 'cash': (300, 380), 'coat': (24, 20, 22), 'hat': (126, 26, 26), 'law': True, 'boss': True},
 }
 
@@ -45,6 +48,7 @@ MAPS = [
         'road': (176, 134, 84), 'rut': (158, 116, 70), 'shadow': (150, 112, 68), 'plank': (150, 112, 66),
         'night': 0, 'water': None, 'piers': [], 'hazard': 'train', 'hazard_name': '火车', 'hazard_en': 'TRAIN',
         'prop': 'cactus', 'ambient': 'dust', 'lamps': [],
+        'tier': 0, 'unlocks': (1, 2),
         'start': (1000, 1000), 'horse': (930, 690), 'escape': (140, 950), 'escape_name': '边境', 'escape_en': 'BORDER',
         'boss_name': '赏金王 · 科尔', 'boss_en': 'BOUNTY KING COLE',
         'buildings': [
@@ -82,6 +86,7 @@ MAPS = [
         'road': (66, 70, 80), 'rut': (54, 58, 68), 'shadow': (52, 56, 66), 'plank': (86, 70, 50),
         'night': 78, 'water': 1580, 'piers': [(2040, 1560, 220, 170)], 'hazard': 'ferry', 'hazard_name': '渡轮', 'hazard_en': 'FERRY',
         'prop': 'reed', 'ambient': 'fog', 'lamps': [(1000, 940), (1300, 940), (1600, 940), (1900, 940), (1280, 640), (1280, 1180), (2120, 1080), (760, 940)],
+        'tier': 1, 'unlocks': (1, 2),
         'start': (1000, 1000), 'horse': (930, 690), 'escape': (2470, 950), 'escape_name': '接应汽艇', 'escape_en': 'THE BOAT',
         'boss_name': '港口屠夫 · 维克', 'boss_en': 'BUTCHER VIC',
         'buildings': [
@@ -112,5 +117,43 @@ MAPS = [
         'crates': [(1100, 890), (1480, 880), (880, 660), (2040, 1120), (1640, 660), (2160, 1400), (1980, 1420)],
         'fences': [(780, 650, 260), (560, 1260, 220), (1740, 1300, 230)],
         'coach': (2200, 1440, 130, 60), 'tower': (2030, 330, 60, 60), 'mill': (2400, 320),
+    },
+    {
+        'name': '白霜岭', 'en': 'FROST RIDGE', 'sub': '雪后 · 山岭矿镇', 'suben': 'Snowbound mining town',
+        'ground': (214, 220, 228), 'patch': [(202, 210, 220), (226, 232, 240), (190, 200, 214)],
+        'speck': [(176, 188, 204), (240, 244, 250), (160, 172, 190)],
+        'road': (166, 160, 152), 'rut': (146, 140, 134), 'shadow': (150, 158, 172), 'plank': (120, 96, 72),
+        'night': 0, 'water': None, 'piers': [], 'hazard': 'train', 'hazard_name': '运煤火车', 'hazard_en': 'COAL TRAIN',
+        'prop': 'pine', 'ambient': 'snow', 'lamps': [], 'tumble': False,
+        'tier': 2, 'unlocks': (3, -1),
+        'start': (1000, 1000), 'horse': (930, 690), 'escape': (140, 950), 'escape_name': '山道', 'escape_en': 'THE PASS',
+        'boss_name': '矿主 · 哈兰', 'boss_en': 'MINE LORD HARLAN',
+        'buildings': [
+            {'x': 1180, 'y': 700, 'w': 240, 'h': 170, 'name': '矿工酒馆', 'en': 'SALOON', 'roof': (96, 62, 58), 'wall': (74, 56, 50), 'chimney': (1240, 706)},
+            {'x': 880, 'y': 760, 'w': 200, 'h': 150, 'name': '矿务所', 'en': 'MINE OFFICE', 'roof': (78, 86, 104), 'wall': (62, 68, 84)},
+            {'x': 1520, 'y': 760, 'w': 170, 'h': 140, 'name': '铁匠铺', 'en': 'BLACKSMITH', 'roof': (84, 64, 54), 'wall': (66, 52, 44)},
+            {'x': 1230, 'y': 420, 'w': 260, 'h': 180, 'name': '矿主宅邸', 'en': 'MANOR', 'roof': (88, 70, 84), 'wall': (104, 90, 100)},
+            {'x': 1560, 'y': 480, 'w': 190, 'h': 150, 'name': '警长办公室', 'en': 'SHERIFF', 'roof': (70, 80, 100), 'wall': (80, 86, 100)},
+            {'x': 820, 'y': 480, 'w': 210, 'h': 150, 'name': '马厩', 'en': 'STABLE', 'roof': (110, 80, 44), 'wall': (88, 62, 36)},
+            {'x': 1900, 'y': 620, 'w': 140, 'h': 180, 'name': '礼拜堂', 'en': 'CHAPEL', 'roof': (110, 114, 126), 'wall': (130, 134, 144)},
+            {'x': 600, 'y': 1100, 'w': 150, 'h': 120, 'name': '矿工棚屋', 'en': 'SHACK', 'roof': (104, 86, 74), 'wall': (84, 70, 60)},
+            {'x': 1750, 'y': 1150, 'w': 160, 'h': 120, 'name': '矿工棚屋', 'en': 'SHACK', 'roof': (104, 86, 74), 'wall': (84, 70, 60)},
+        ],
+        'zones': [
+            {'x': 980, 'y': 945, 'r': 78, 'name': '矿务所', 'en': 'MINE OFFICE', 'amt': 320, 'dur': 2.6, 'bounty': 260},
+            {'x': 2150, 'y': 1055, 'r': 85, 'name': '运金马车', 'en': 'GOLD COACH', 'amt': 520, 'dur': 3.4, 'bounty': 400},
+            {'x': 1360, 'y': 635, 'r': 85, 'name': '矿主金库', 'en': 'MANOR VAULT', 'amt': 900, 'dur': 5.2, 'bounty': 700},
+        ],
+        'stages': [
+            ('第一幕 · 矿务所劫案', '前往西侧矿务所，站定后按住 E', 'ACT I · MINE OFFICE', 'Rob the mine office. Hold E.'),
+            ('第二幕 · 运金马车', '东侧大道上截下马车，按住 E', 'ACT II · GOLD COACH', 'Rob the gold coach. Hold E.'),
+            ('第三幕 · 矿主金库', '北侧宅邸，按住 E 撬开金库', 'ACT III · MANOR VAULT', 'Crack the manor vault. Hold E.'),
+            ('终幕 · 逃出雪岭', '抵达西侧绿色信号烟处', 'FINALE · RUN WEST', 'Reach the green flare west.'),
+        ],
+        'spawns': [(300, 300), (2300, 300), (300, 1600), (2300, 1600), (1300, 250), (500, 950), (2100, 950), (1300, 1500), (2400, 1100), (250, 1200)],
+        'barrels': [(1160, 900), (1440, 905), (1200, 640), (2100, 1040), (1620, 900), (900, 940), (1750, 700), (620, 1080), (2250, 1300), (1300, 1550)],
+        'crates': [(1150, 900), (1460, 890), (860, 660), (2080, 1030), (1620, 660)],
+        'fences': [(780, 650, 260), (560, 1240, 220), (1720, 1290, 230)],
+        'coach': (2110, 960, 120, 60), 'tower': (2030, 330, 60, 60), 'mill': (2280, 1350),
     },
 ]
