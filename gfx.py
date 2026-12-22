@@ -67,7 +67,7 @@ def glow_sprite(r, color):
     r = max(2, int(r))
     k = (r, color)
     if k not in S._glow:
-        s = pygame.Surface((r * 2, r * 2), pygame.SRCALPHA)
+        s = pygame.Surface((r * 2, r * 2), pygame.SRCALPHA, 32)
         for i in range(r, 0, -1):
             a = int(210 * (1 - (i - 1) / r) ** 2)
             pygame.draw.circle(s, (*color, a), (r, r), i)
@@ -78,7 +78,7 @@ def glow_sprite(r, color):
 def shadow_sprite(rx, ry):
     k = (max(1, int(rx)), max(1, int(ry)))
     if k not in S._shadow:
-        s = pygame.Surface((k[0] * 2, k[1] * 2), pygame.SRCALPHA)
+        s = pygame.Surface((k[0] * 2, k[1] * 2), pygame.SRCALPHA, 32)
         pygame.draw.ellipse(s, (14, 8, 4, 78), s.get_rect())
         S._shadow[k] = s
     return S._shadow[k]
@@ -90,8 +90,8 @@ def draw_shadow(surf, x, y, rx, ry):
 
 
 def build_overlays():
-    small = pygame.Surface((160, 100), pygame.SRCALPHA)
-    de = pygame.Surface((160, 100), pygame.SRCALPHA)
+    small = pygame.Surface((160, 100), pygame.SRCALPHA, 32)
+    de = pygame.Surface((160, 100), pygame.SRCALPHA, 32)
     for y in range(100):
         for x in range(160):
             dx, dy = (x - 80) / 80, (y - 50) / 50
@@ -102,17 +102,17 @@ def build_overlays():
     S.vignette = pygame.transform.smoothscale(small, (S.W, S.H))
     S.de_overlay = pygame.transform.smoothscale(de, (S.W, S.H))
     S.flash_surf = S.de_overlay.copy()
-    S.de_tint = pygame.Surface((S.W, S.H), pygame.SRCALPHA)
+    S.de_tint = pygame.Surface((S.W, S.H), pygame.SRCALPHA, 32)
     S.de_tint.fill((150, 25, 12, 26))
-    S.night_surf = pygame.Surface((S.W, S.H), pygame.SRCALPHA)
+    S.night_surf = pygame.Surface((S.W, S.H), pygame.SRCALPHA, 32)
     S.night_surf.fill((14, 22, 48, 255))
-    S.scrim = pygame.Surface((S.W, S.H), pygame.SRCALPHA)
+    S.scrim = pygame.Surface((S.W, S.H), pygame.SRCALPHA, 32)
     S.scrim.fill((10, 5, 2, 255))
-    S.grain = pygame.Surface((128, 128), pygame.SRCALPHA)
+    S.grain = pygame.Surface((128, 128), pygame.SRCALPHA, 32)
     for _ in range(600):
         v = random.randrange(80, 160)
         S.grain.set_at((random.randrange(128), random.randrange(128)), (v, v, v, random.randrange(4, 10)))
-    S.fog_spr = pygame.Surface((256, 128), pygame.SRCALPHA)
+    S.fog_spr = pygame.Surface((256, 128), pygame.SRCALPHA, 32)
     for i in range(24, 0, -1):
         pygame.draw.ellipse(S.fog_spr, (176, 190, 210, 3), (128 - i * 5, 64 - i * 2, i * 10, i * 4))
 

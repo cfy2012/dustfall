@@ -236,7 +236,7 @@ class TouchInput:
         if not self.active or S.state != 'play':
             return
         surf = S.screen
-        stick = pygame.Surface((STICK_R * 2 + 10, STICK_R * 2 + 10), pygame.SRCALPHA)
+        stick = pygame.Surface((STICK_R * 2 + 10, STICK_R * 2 + 10), pygame.SRCALPHA, 32)
         c = STICK_R + 5
         pygame.draw.circle(stick, (22, 14, 8, 78), (c, c), STICK_R)
         pygame.draw.circle(stick, (224, 168, 63, 140), (c, c), STICK_R, 2)
@@ -259,7 +259,7 @@ class TouchInput:
             self._label(surf, str(i + 1), pos, 12, CREAM if ok else (110, 90, 60))
 
     def _btn(self, surf, pos, r, label, hot=False):
-        layer = pygame.Surface((r * 2 + 4, r * 2 + 4), pygame.SRCALPHA)
+        layer = pygame.Surface((r * 2 + 4, r * 2 + 4), pygame.SRCALPHA, 32)
         cc = r + 2
         pygame.draw.circle(layer, (78, 52, 22, 175) if hot else (30, 20, 10, 130), (cc, cc), r)
         pygame.draw.circle(layer, (224, 168, 63, 175), (cc, cc), r, 2)

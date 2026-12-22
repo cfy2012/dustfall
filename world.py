@@ -63,7 +63,7 @@ def build_world(mi):
         pygame.draw.rect(g, S.wmap['shadow'], (t[0] + 18, t[1] + 14, t[2], t[3]))
         S.ground = g
         S._ground_cache[mi] = g
-    S.decals = pygame.Surface((WW, WH), pygame.SRCALPHA)
+    S.decals = pygame.Surface((WW, WH), pygame.SRCALPHA, 32)
     S.brects = [pygame.Rect(b['x'], b['y'], b['w'], b['h']) for b in S.wmap['buildings']]
     coach = pygame.Rect(*S.wmap['coach'])
     tower = pygame.Rect(*S.wmap['tower'])
@@ -98,7 +98,7 @@ def build_world(mi):
     if S.wmap['ambient'] == 'fog':
         for i in range(7):
             S.fogs.append({'x': rng.randrange(WW), 'y': rng.randrange(300, WH - 100), 'v': rng.uniform(10, 26), 's': rng.randint(160, 300), 'a': rng.randint(16, 30)})
-    S.horse_sprite = pygame.Surface((90, 56), pygame.SRCALPHA)
+    S.horse_sprite = pygame.Surface((90, 56), pygame.SRCALPHA, 32)
     pygame.draw.ellipse(S.horse_sprite, (96, 62, 36), (10, 14, 62, 28))
     pygame.draw.ellipse(S.horse_sprite, (110, 74, 44), (58, 10, 26, 20))
     pygame.draw.circle(S.horse_sprite, (110, 74, 44), (80, 18), 9)
