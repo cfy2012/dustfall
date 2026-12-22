@@ -3,6 +3,7 @@ import os
 os.environ.setdefault('SDL_TOUCH_MOUSE_EVENTS', '0')
 
 import asyncio
+import time
 import pygame, sys, math
 from pygame.math import Vector2
 from data import *
@@ -148,9 +149,24 @@ def handle_click(pos):
 
 
 WEB = sys.platform.startswith('emscripten')
+ANDROID = 'ANDROID_ARGUMENT' in os.environ or sys.platform.startswith('android')
+
+
+def force_landscape():
+    """安卓的 SDL2 清单默认允许全方向，竖握手机时 16:9 画面会被拉成长条；开局前用 Java 接口锁横屏。"""
+    try:
+        from jnius import autoclass
+        act = autoclass('org.kivy.android.PythonActivity').mActivity
+        ai = autoclass('android.content.pm.ActivityInfo')
+        act.setRequestedOrientation(ai.SCREEN_ORIENTATION_LANDSCAPE)
+    except Exception:
+        pass
 
 
 def boot():
+    if ANDROID:
+        force_landscape()
+        time.sleep(0.9)
     pygame.mixer.pre_init(SR, -16, 1, 512)
     pygame.init()
     try:
@@ -217,7 +233,7 @@ def tick():
                 world.save_game()
             pygame.quit()
             sys.exit()
-        elif ev.type == pygame.VIDEORESIZE and not WEB:
+        elif ev.type == pygame.VIDEORESIZE and not WEB and not ANDROID:
             S.W, S.H = max(960, ev.w), max(540, ev.h)
             S.screen = pygame.display.set_mode((S.W, S.H), pygame.RESIZABLE)
             try:
