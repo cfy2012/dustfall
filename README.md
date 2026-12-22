@@ -8,7 +8,7 @@
 > - 手机 / 平板 → [手机版（触屏）](https://cfy2012.github.io/dustfall/mobile/)：左半屏摇杆、右半屏点射、右侧功能圆钮
 > - 电脑 → [电脑版（键鼠）](https://cfy2012.github.io/dustfall/desktop/)：WASD 走位、鼠标瞄准射击
 >
-> **Android**：到 [Releases](https://github.com/cfy2012/dustfall/releases/latest) 取 `dustfall-1.0.0-arm64-v8a_x86_64-debug.apk`（双架构，手机和 x86 模拟器都能装），Android 7.0+ 可直接安装。
+> **Android**：到 [Releases](https://github.com/cfy2012/dustfall/releases/latest) 取 `dustfall-1.0.0-arm64-v8a_armeabi-v7a_x86_64-debug.apk`（arm64 + 32 位 armv7 + x86 模拟器三合一，Android 5.0+ 都能装）。
 
 ## 截图
 
@@ -91,15 +91,15 @@ python main.py
 本机不用装 Android SDK / NDK，包在 GitHub Actions 上出：
 
 1. push 到 `main`，或在 Actions 页手动 `Run workflow`；
-2. 构建完成后在 **Actions → 对应 run → Artifacts → `dustfall-apk`** 下载 zip，里面是 `dustfall-1.0.0-arm64-v8a_x86_64-debug.apk`；
+2. 构建完成后在 **Actions → 对应 run → Artifacts → `dustfall-apk`** 下载 zip，里面是 `dustfall-1.0.0-arm64-v8a_armeabi-v7a_x86_64-debug.apk`；
 3. 打 `v*` 标签推送，会自动把 APK 挂到 **Releases**。
 
 配置要点（`buildozer.spec` + `recipes/`）：
 
 - `p4a.branch = v2024.01.21` —— 固定 python-for-android 版本，对应 Python 3.11.5 + NDK 25b，保证可复现；
 - `recipes/pygame/` —— **本地覆盖配方**，把 pygame 从 p4a 自带的 2.1.0 提到 2.6.1。2.1.0 在 Python 3.11 下编不过，这是目前最省事的修法；
-- `android.archs = arm64-v8a, x86_64` —— 真机（arm64）+ x86_64 模拟器各一份，打进同一个 APK；
-- `android.api = 33`、`minapi = 24`（Android 7.0+）。
+- `android.archs = arm64-v8a, armeabi-v7a, x86_64` —— 现代真机（arm64）+ 老 32 位真机（armv7）+ x86_64 模拟器各一份，打进同一个 APK；
+- `android.api = 33`、`minapi = 21`（Android 5.0+）。
 
 想在本地编（Linux 或 WSL，需要自己装 SDK/NDK）：
 
@@ -184,7 +184,8 @@ dustfall/
 - Android 上系统没有中文字体（没有 msyh / Noto CJK），游戏会自动退回**英文界面**。想显示中文：把任意 CJK 字体放进工程，并在 `gfx.init_fonts()` 的候选路径里加一条。
 - 网页版**没有声音**（iOS 禁止无手势自动播放），且首次加载要下 21 MB 运行时。
 - 移动端是后期适配的触摸操作，桌面键鼠才是原始手感。
-- APK 覆盖 `arm64-v8a` 和 `x86_64`；很老的 32 位设备（armeabi-v7a）装不上（网页版不受此限制）。
+- APK 覆盖 `arm64-v8a`（绝大多数现代手机）、`armeabi-v7a`（老 32 位手机）和 `x86_64`（模拟器）；不支持 Android 5.0 以下，也不支持没有 Android 层的鸿蒙 NEXT / iPhone（走网页版）。
+- APK 每次在 CI 上用临时 debug 签名，覆盖安装旧版会报「签名不一致」，先卸载旧版再装。
 
 ## 许可
 
